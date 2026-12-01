@@ -20,18 +20,15 @@ pub fn part2(input: &Input) -> Answer {
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "\
-";
-
     #[test]
-    #[ignore = "fill in the example"]
+    #[ignore = "add inputs/examples/day03.txt and the expected answer"]
     fn part1_example() {
-        assert_eq!(part1(&Input::new(EXAMPLE)).to_string(), "0");
+        assert_eq!(part1(&Input::example(3)).to_string(), "0");
     }
 
     #[test]
-    #[ignore = "fill in the example"]
+    #[ignore = "add inputs/examples/day03.txt and the expected answer"]
     fn part2_example() {
-        assert_eq!(part2(&Input::new(EXAMPLE)).to_string(), "0");
+        assert_eq!(part2(&Input::example(3)).to_string(), "0");
     }
 }

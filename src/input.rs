@@ -10,12 +10,20 @@ pub struct Input {
 }
 
 impl Input {
-    /// Read `inputs/dayXX.txt`.
+    /// Read the real puzzle input from `inputs/dayXX.txt`.
     pub fn load(day: u32) -> std::io::Result<Self> {
-        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("inputs")
-            .join(format!("day{day:02}.txt"));
-        Ok(Self::new(fs::read_to_string(path)?))
+        read(inputs_dir().join(format!("day{day:02}.txt")))
+    }
+
+    /// Read the example input from `inputs/examples/dayXX.txt`. Panics if it's missing.
+    pub fn example(day: u32) -> Self {
+        read_example(format!("day{day:02}.txt"))
+    }
+
+    /// Read an extra example from `inputs/examples/dayXX-N.txt`, for puzzles where
+    /// part 2 (or a second test) uses a different example. Panics if it's missing.
+    pub fn example_n(day: u32, n: u32) -> Self {
+        read_example(format!("day{day:02}-{n}.txt"))
     }
 
     /// Build an input from a string (handy for example inputs in tests).
@@ -71,6 +79,19 @@ impl Input {
                 .map(move |(col, byte)| (row, col, byte))
         })
     }
+}
+
+fn inputs_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("inputs")
+}
+
+fn read(path: PathBuf) -> std::io::Result<Input> {
+    Ok(Input::new(fs::read_to_string(path)?))
+}
+
+fn read_example(file_name: String) -> Input {
+    let path = inputs_dir().join("examples").join(file_name);
+    read(path.clone()).unwrap_or_else(|err| panic!("could not read {}: {err}", path.display()))
 }
 
 /// Extract every integer from a string.
