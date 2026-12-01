@@ -5,7 +5,7 @@ fn by_frequency(input: &Input) -> Vec<i64> {
     let mut counts: HashMap<i64, usize> = HashMap::new();
 
     for id in input.numbers() {
-        *counts.entry(id).or_insert(0) += 1;
+        *counts.entry(id).or_default() += 1;
     }
 
     let mut sorted: Vec<(i64, usize)> = counts.into_iter().collect();
