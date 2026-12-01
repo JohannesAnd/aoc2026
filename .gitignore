@@ -1,0 +1,6 @@
+/target
+/.idea
+
+# Puzzle inputs are personal and shouldn't be shared publicly
+/inputs/*
+!/inputs/.gitkeep
