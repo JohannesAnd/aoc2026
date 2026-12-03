@@ -51,6 +51,11 @@ impl Input {
             .map(|line| line.trim().parse().expect("failed to parse line"))
     }
 
+    /// The input as a list of chars, optionally starting with `prefix`.
+    pub fn chars(&self, prefix: Option<&str>) -> Vec<char> {
+        prefix.unwrap_or("").chars().chain(self.raw().chars()).collect()
+    }
+
     /// Iterate over blank-line separated blocks, each yielding its lines.
     pub fn blocks(&self) -> impl Iterator<Item = std::str::Lines<'_>> {
         self.raw().split("\n\n").map(str::lines)
@@ -130,5 +135,12 @@ mod tests {
         let input = Input::new("a\nb\n\nc\n");
         let blocks: Vec<Vec<_>> = input.blocks().map(Iterator::collect).collect();
         assert_eq!(blocks, vec![vec!["a", "b"], vec!["c"]]);
+    }
+
+    #[test]
+    fn chars_with_optional_prefix() {
+        let input = Input::new("ab\n");
+        assert_eq!(input.chars(None), vec!['a', 'b']);
+        assert_eq!(input.chars(Some("r")), vec!['r', 'a', 'b']);
     }
 }
