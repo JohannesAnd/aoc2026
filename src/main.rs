@@ -1,11 +1,13 @@
 mod answer;
 mod days;
 mod input;
+mod utils;
 
 use std::time::Instant;
 
 pub use answer::Answer;
 pub use input::Input;
+pub use utils::vec2::{Vec2, v2};
 
 const USAGE: &str = "usage: cargo run --release -- [day] [part]";
 
