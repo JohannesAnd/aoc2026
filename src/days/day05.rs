@@ -5,8 +5,8 @@ use std::str::FromStr;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Button {
     Append(char),
-    Multiply(usize),
-    Divide(usize),
+    Multiply(i64),
+    Divide(i64),
     Replace(char, char),
     Octal,
     Backspace,
@@ -21,7 +21,7 @@ impl FromStr for Button {
             b"oct" => Button::Octal,
             [b'*', ..] => Button::Multiply(s[1..].parse().map_err(|_| s.to_string())?),
             [b'/', ..] => Button::Divide(s[1..].parse().map_err(|_| s.to_string())?),
-            [a, b'-', b'>', b] => Button::Replace((a - b'0') as usize, (b - b'0') as usize),
+            [a, b'-', b'>', b] => Button::Replace(char::from(*a), char::from(*b)),
             [d] if d.is_ascii_digit() => Button::Append(char::from(*d)),
             _ => return Err(s.to_string()),
         })
@@ -42,7 +42,11 @@ impl Calc {
                 digits.pop();
             }
             Button::Append(element) => {
-                digits.insert(digits.len() - 1, *element);
+                if digits.len() == 1 && digits[0] == '0' {
+                    digits = vec![*element];
+                } else {
+                    digits.push(*element);
+                }
             }
             Button::Multiply(amount) => {
                 digits = (self.get_number() * amount).to_string().chars().collect();
@@ -57,21 +61,27 @@ impl Calc {
                     }
                 }
             }
-            Button::Octal => digits = self.get_number().to_string,
+            Button::Octal => {
+                digits = format!("{:o}", self.get_number()).chars().collect();
+            }
         }
         Calc { digits }
     }
 
-    fn get_number(&self) -> usize {
+    fn get_number(&self) -> i64 {
+        if self.digits.is_empty() {
+            return 0;
+        }
+
         self.digits
             .iter()
             .collect::<String>()
-            .parse::<usize>()
+            .parse::<i64>()
             .unwrap()
     }
 
     fn new() -> Calc {
-        Calc { digits: Vec::new() }
+        Calc { digits: vec!['0'] }
     }
 }
 
@@ -101,8 +111,9 @@ pub fn part1(input: &Input) -> Answer {
     get_combinations(&buttons, 3, &Calc::new(), 0)
         .iter()
         .map(|c| c.get_number())
-        .collect::<HashSet<usize>>()
-        .len()
+        .collect::<HashSet<i64>>()
+        .iter()
+        .sum::<i64>()
         .into()
 }
 
@@ -119,9 +130,8 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "add inputs/examples/day05.txt and the expected answer"]
     fn part1_example() {
-        assert_eq!(part1(&Input::example(5)).to_string(), "0");
+        assert_eq!(part1(&Input::example(5)).to_string(), "4268");
     }
 
     #[test]
